@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Map, Calendar, User, BarChart3, Shield, ChevronDown, Search, Menu, X } from 'lucide-react';
+import { Map, Calendar, User, BarChart3, Shield, ChevronDown, Search, Menu, X, Coins, Heart, Bell, Gift, LogOut } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import type { UserRole } from '../../types';
 
@@ -14,8 +14,9 @@ const roleOptions: { value: UserRole; label: string; icon: typeof Map }[] = [
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { userRole, setUserRole, searchKeyword, setSearchKeyword } = useAppStore();
+  const { userRole, setUserRole, searchKeyword, setSearchKeyword, citizen } = useAppStore();
   const [showRoleMenu, setShowRoleMenu] = useState(false);
+  const [showCitizenMenu, setShowCitizenMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(searchKeyword);
 
@@ -88,9 +89,93 @@ export default function Header() {
               />
             </form>
 
+            {userRole === 'citizen' && (
+              <>
+                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 rounded-lg border border-primary-100">
+                  <Coins size={16} className="text-primary-500" />
+                  <span className="text-sm font-bold text-primary-600">{citizen.flowerCoinBalance}</span>
+                  <span className="text-xs text-primary-500">花币</span>
+                </div>
+
+                <div className="relative">
+                  <button
+                    onClick={() => { setShowCitizenMenu(!showCitizenMenu); setShowRoleMenu(false); }}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+                  >
+                    <img
+                      src={citizen.avatar}
+                      alt={citizen.name}
+                      className="w-6 h-6 rounded-full object-cover"
+                    />
+                    <span className="hidden sm:block text-sm font-medium text-gray-700">{citizen.name}</span>
+                    <ChevronDown size={14} className={`text-gray-400 transition-transform ${showCitizenMenu ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {showCitizenMenu && (
+                    <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-gray-100 py-2 animate-fade-in z-50">
+                      <div className="px-4 py-3 border-b border-gray-100">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={citizen.avatar}
+                            alt={citizen.name}
+                            className="w-10 h-10 rounded-full object-cover"
+                          />
+                          <div>
+                            <div className="font-medium text-gray-900 text-sm">{citizen.name}</div>
+                            <div className="flex items-center gap-1 text-xs text-primary-600 mt-0.5">
+                              <Coins size={12} />
+                              <span className="font-bold">{citizen.flowerCoinBalance}</span>
+                              <span>花币</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => { navigate('/citizen'); setShowCitizenMenu(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      >
+                        <User size={16} className="text-gray-400" />
+                        个人中心
+                      </button>
+                      <button
+                        onClick={() => { navigate('/citizen'); setShowCitizenMenu(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      >
+                        <Heart size={16} className="text-red-400" />
+                        我的收藏
+                        <span className="ml-auto text-xs text-gray-400">{citizen.favoriteCount}</span>
+                      </button>
+                      <button
+                        onClick={() => { navigate('/citizen'); setShowCitizenMenu(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      >
+                        <Bell size={16} className="text-blue-400" />
+                        提醒中心
+                      </button>
+                      <button
+                        onClick={() => { navigate('/citizen'); setShowCitizenMenu(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                      >
+                        <Gift size={16} className="text-purple-400" />
+                        打赏记录
+                      </button>
+                      <div className="border-t border-gray-100 my-1" />
+                      <button
+                        onClick={() => { navigate('/citizen'); setShowCitizenMenu(false); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-primary-600 hover:bg-primary-50 transition-colors"
+                      >
+                        <Coins size={16} />
+                        充值花币
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
             <div className="relative">
               <button
-                onClick={() => setShowRoleMenu(!showRoleMenu)}
+                onClick={() => { setShowRoleMenu(!showRoleMenu); setShowCitizenMenu(false); }}
                 className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary-50 text-secondary-700 hover:bg-secondary-100 transition-colors"
               >
                 <RoleIcon size={16} />
@@ -99,7 +184,7 @@ export default function Header() {
               </button>
 
               {showRoleMenu && (
-                <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-gray-100 py-2 animate-fade-in">
+                <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-gray-100 py-2 animate-fade-in z-50">
                   {roleOptions.map((role) => {
                     const Icon = role.icon;
                     return (

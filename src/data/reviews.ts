@@ -62,6 +62,7 @@ export const tips: Tip[] = [
   {
     id: 'tip-1',
     performanceId: 'perf-1',
+    artistId: 'artist-1',
     userName: '音乐爱好者',
     amount: 50,
     flowerType: '玫瑰',
@@ -71,6 +72,7 @@ export const tips: Tip[] = [
   {
     id: 'tip-2',
     performanceId: 'perf-1',
+    artistId: 'artist-1',
     userName: '路人甲',
     amount: 20,
     flowerType: '向日葵',
@@ -80,6 +82,7 @@ export const tips: Tip[] = [
   {
     id: 'tip-3',
     performanceId: 'perf-2',
+    artistId: 'artist-3',
     userName: '小朋友妈妈',
     amount: 30,
     flowerType: '郁金香',

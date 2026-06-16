@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { Music, Theater, Palette, Clock, MapPin, Heart, Bell, Star } from 'lucide-react';
 import type { Performance } from '../../types';
 import { getArtistById, getSpotById } from '../../store/useAppStore';
@@ -17,6 +18,7 @@ const categoryIcons = {
 };
 
 export default function PerformanceCard({ performance, showTime = false, compact = false }: PerformanceCardProps) {
+  const navigate = useNavigate();
   const artist = getArtistById(performance.artistId);
   const spot = getSpotById(performance.spotId);
   const { toggleFavorite, toggleReminder, userRole } = useAppStore();
@@ -37,9 +39,16 @@ export default function PerformanceCard({ performance, showTime = false, compact
     rejected: '已驳回',
   };
 
+  const handleCardClick = () => {
+    navigate(`/performance/${performance.id}`);
+  };
+
   if (compact) {
     return (
-      <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 card-hover">
+      <div
+        className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 card-hover cursor-pointer"
+        onClick={handleCardClick}
+      >
         <div className="flex items-start gap-3">
           <div className={`w-10 h-10 rounded-lg ${getCategoryBgColor(performance.category)} flex items-center justify-center flex-shrink-0`}>
             <CategoryIcon size={18} className="text-white" />
@@ -67,7 +76,10 @@ export default function PerformanceCard({ performance, showTime = false, compact
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover">
+    <div
+      className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover cursor-pointer"
+      onClick={handleCardClick}
+    >
       <div className={`h-2 ${getCategoryBgColor(performance.category)}`} />
       <div className="p-5">
         <div className="flex items-start justify-between mb-4">
@@ -124,7 +136,7 @@ export default function PerformanceCard({ performance, showTime = false, compact
         {userRole === 'citizen' && (
           <div className="flex gap-2">
             <button
-              onClick={() => toggleFavorite(performance.id)}
+              onClick={(e) => { e.stopPropagation(); toggleFavorite(performance.id); }}
               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
                 performance.isFavorited
                   ? 'bg-red-50 text-red-500 border border-red-200'
@@ -135,7 +147,7 @@ export default function PerformanceCard({ performance, showTime = false, compact
               {performance.isFavorited ? '已收藏' : '收藏'}
             </button>
             <button
-              onClick={() => toggleReminder(performance.id)}
+              onClick={(e) => { e.stopPropagation(); toggleReminder(performance.id); }}
               className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
                 performance.hasReminder
                   ? 'bg-primary-50 text-primary-600 border border-primary-200'
