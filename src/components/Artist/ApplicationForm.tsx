@@ -68,9 +68,17 @@ export default function ApplicationForm({ onSuccess }: ApplicationFormProps) {
     }, 2000);
   };
 
+  const isTimeValid = () => {
+    const [startH, startM] = formData.startTime.split(':').map(Number);
+    const [endH, endM] = formData.endTime.split(':').map(Number);
+    const startMinutes = startH * 60 + startM;
+    const endMinutes = endH * 60 + endM;
+    return endMinutes > startMinutes;
+  };
+
   const canProceed = () => {
     if (step === 1) return formData.spotId && formData.date;
-    if (step === 2) return formData.startTime && formData.endTime;
+    if (step === 2) return formData.startTime && formData.endTime && isTimeValid();
     if (step === 3) return formData.type && formData.description;
     return true;
   };
@@ -187,7 +195,11 @@ export default function ApplicationForm({ onSuccess }: ApplicationFormProps) {
                 <select
                   value={formData.endTime}
                   onChange={(e) => updateField('endTime', e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all"
+                  className={`w-full px-4 py-3 rounded-xl border focus:ring-2 outline-none transition-all ${
+                    !isTimeValid()
+                      ? 'border-red-300 focus:border-red-500 focus:ring-red-100'
+                      : 'border-gray-200 focus:border-primary-500 focus:ring-primary-100'
+                  }`}
                 >
                   {['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'].map((time) => (
                     <option key={time} value={time}>{time}</option>
@@ -195,6 +207,9 @@ export default function ApplicationForm({ onSuccess }: ApplicationFormProps) {
                 </select>
               </div>
             </div>
+            {!isTimeValid() && (
+              <p className="text-sm text-red-500 mt-2">结束时间必须晚于开始时间</p>
+            )}
           </div>
 
           <div>

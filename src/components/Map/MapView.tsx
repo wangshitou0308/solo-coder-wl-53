@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Music, Theater, Palette, MapPin, Clock, Star, Heart, Bell, Share2, Gift } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Music, Theater, Palette, MapPin, Clock, Star, Heart, Bell, Share2, Gift, Check, X } from 'lucide-react';
 import { useAppStore, getArtistById, getSpotById } from '../../store/useAppStore';
 import { getCategoryText, getCategoryColor, getCategoryBgColor, getRemainingMinutes, formatDuration, calculateDuration } from '../../utils/format';
 import type { PerformanceSpot, PerformanceCategory } from '../../types';
@@ -14,7 +15,17 @@ const categoryIcons: Record<PerformanceCategory, typeof Music> = {
   painting: Palette,
 };
 
+const flowerOptions = [
+  { name: '玫瑰', price: 10, emoji: '🌹' },
+  { name: '向日葵', price: 5, emoji: '🌻' },
+  { name: '郁金香', price: 8, emoji: '🌷' },
+  { name: '百合花', price: 12, emoji: '💐' },
+  { name: '樱花', price: 15, emoji: '🌸' },
+  { name: '花束', price: 50, emoji: '🎊' },
+];
+
 export default function MapView({ spots }: MapViewProps) {
+  const navigate = useNavigate();
   const {
     selectedSpotId,
     setSelectedSpotId,
@@ -25,6 +36,9 @@ export default function MapView({ spots }: MapViewProps) {
   } = useAppStore();
 
   const [showTipModal, setShowTipModal] = useState(false);
+  const [selectedFlower, setSelectedFlower] = useState<typeof flowerOptions[0] | null>(null);
+  const [tipMessage, setTipMessage] = useState('');
+  const [tipSuccess, setTipSuccess] = useState(false);
 
   const selectedSpot = selectedSpotId ? getSpotById(selectedSpotId) : null;
   const spotPerformances = selectedSpotId
@@ -239,7 +253,10 @@ export default function MapView({ spots }: MapViewProps) {
                 </button>
               )}
               {userRole === 'artist' && (
-                <button className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium bg-secondary-50 text-secondary-600 hover:bg-secondary-100 transition-colors">
+                <button
+                  onClick={() => navigate('/artist')}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium bg-secondary-50 text-secondary-600 hover:bg-secondary-100 transition-colors"
+                >
                   <Share2 size={16} />
                   查看详情
                 </button>
@@ -263,7 +280,10 @@ export default function MapView({ spots }: MapViewProps) {
             当前时段暂无表演
           </p>
           {userRole === 'artist' && (
-            <button className="w-full mt-4 btn-primary">
+            <button
+              onClick={() => navigate('/artist')}
+              className="w-full mt-4 btn-primary"
+            >
               申请此点位
             </button>
           )}
@@ -271,42 +291,92 @@ export default function MapView({ spots }: MapViewProps) {
       )}
 
       {showTipModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowTipModal(false)}>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => { setShowTipModal(false); setSelectedFlower(null); setTipMessage(''); setTipSuccess(false); }}>
           <div className="bg-white rounded-2xl p-6 w-96 animate-fade-in" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-serif font-bold text-xl text-center mb-6">送一束花给TA</h3>
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              {[
-                { name: '玫瑰', price: 10, emoji: '🌹' },
-                { name: '向日葵', price: 5, emoji: '🌻' },
-                { name: '郁金香', price: 8, emoji: '🌷' },
-                { name: '百合花', price: 12, emoji: '💐' },
-                { name: '樱花', price: 15, emoji: '🌸' },
-                { name: '花束', price: 50, emoji: '🎊' },
-              ].map((flower) => (
+            {tipSuccess ? (
+              <div className="text-center py-6">
+                <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                  <Check size={32} className="text-green-500" />
+                </div>
+                <h3 className="font-serif font-bold text-xl mb-2">打赏成功！</h3>
+                <p className="text-gray-500 text-sm">感谢您的支持，艺人会收到您的心意</p>
                 <button
-                  key={flower.name}
-                  className="flex flex-col items-center gap-2 p-3 rounded-xl bg-gray-50 hover:bg-primary-50 hover:border-primary-300 border border-transparent transition-all"
+                  onClick={() => { setShowTipModal(false); setSelectedFlower(null); setTipMessage(''); setTipSuccess(false); }}
+                  className="mt-6 btn-primary w-full"
                 >
-                  <span className="text-3xl">{flower.emoji}</span>
-                  <span className="text-sm font-medium">{flower.name}</span>
-                  <span className="text-xs text-primary-600">{flower.price}花币</span>
+                  完成
                 </button>
-              ))}
-            </div>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowTipModal(false)}
-                className="flex-1 py-2.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
-              >
-                取消
-              </button>
-              <button
-                onClick={() => setShowTipModal(false)}
-                className="flex-1 btn-primary"
-              >
-                确认打赏
-              </button>
-            </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="font-serif font-bold text-xl">送一束花给TA</h3>
+                  <button
+                    onClick={() => { setShowTipModal(false); setSelectedFlower(null); setTipMessage(''); }}
+                    className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  {flowerOptions.map((flower) => {
+                    const isSelected = selectedFlower?.name === flower.name;
+                    return (
+                      <button
+                        key={flower.name}
+                        onClick={() => setSelectedFlower(flower)}
+                        className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                          isSelected
+                            ? 'bg-primary-50 border-primary-500 shadow-md'
+                            : 'bg-gray-50 border-transparent hover:bg-gray-100'
+                        }`}
+                      >
+                        <span className="text-3xl">{flower.emoji}</span>
+                        <span className={`text-sm font-medium ${isSelected ? 'text-primary-600' : 'text-gray-700'}`}>{flower.name}</span>
+                        <span className="text-xs text-primary-600">{flower.price}花币</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedFlower && (
+                  <div className="mb-4">
+                    <label className="text-xs text-gray-500 mb-2 block">留言（选填）</label>
+                    <input
+                      type="text"
+                      value={tipMessage}
+                      onChange={(e) => setTipMessage(e.target.value)}
+                      placeholder="说点什么鼓励一下..."
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm"
+                    />
+                  </div>
+                )}
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => { setShowTipModal(false); setSelectedFlower(null); setTipMessage(''); }}
+                    className="flex-1 py-2.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                  >
+                    取消
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (selectedFlower) {
+                        setTipSuccess(true);
+                      }
+                    }}
+                    disabled={!selectedFlower}
+                    className={`flex-1 py-2.5 rounded-lg font-medium transition-all ${
+                      selectedFlower
+                        ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:shadow-lg hover:shadow-primary-500/30'
+                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    {selectedFlower ? `确认打赏 ${selectedFlower.price}花币` : '请选择花束'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

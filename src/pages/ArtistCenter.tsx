@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Calendar, FileText, User, Settings, Plus } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Calendar, FileText, User, Settings, Plus, Upload, Check, X } from 'lucide-react';
 import CalendarView from '../components/Artist/CalendarView';
 import ApplicationForm from '../components/Artist/ApplicationForm';
 import { useAppStore, getArtistById } from '../store/useAppStore';
@@ -8,6 +8,11 @@ import { artists } from '../data/artists';
 export default function ArtistCenter() {
   const [activeTab, setActiveTab] = useState('calendar');
   const [showApplyForm, setShowApplyForm] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [videoTitle, setVideoTitle] = useState('');
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { userRole, performances } = useAppStore();
 
   const currentArtist = userRole === 'artist' ? artists[0] : null;
@@ -202,8 +207,12 @@ export default function ArtistCenter() {
                     </div>
 
                     <div className="mt-6">
-                      <button className="w-full py-3 border border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-primary-400 hover:text-primary-500 transition-colors">
-                        + 上传表演视频
+                      <button
+                        onClick={() => { setShowUploadModal(true); setUploadSuccess(false); setVideoTitle(''); setVideoFile(null); }}
+                        className="w-full py-3 border border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-primary-400 hover:text-primary-500 transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Upload size={18} />
+                        上传表演视频
                       </button>
                     </div>
                   </div>
@@ -259,6 +268,109 @@ export default function ArtistCenter() {
             >
               关闭
             </button>
+          </div>
+        </div>
+      )}
+
+      {showUploadModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowUploadModal(false)}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md animate-fade-in" onClick={(e) => e.stopPropagation()}>
+            {uploadSuccess ? (
+              <div className="text-center py-6">
+                <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                  <Check size={32} className="text-green-500" />
+                </div>
+                <h3 className="font-serif font-bold text-xl mb-2">上传成功！</h3>
+                <p className="text-gray-500 text-sm">视频已发布到您的个人主页</p>
+                <button
+                  onClick={() => setShowUploadModal(false)}
+                  className="mt-6 btn-primary w-full"
+                >
+                  完成
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="font-serif font-bold text-xl">上传表演视频</h3>
+                  <button
+                    onClick={() => setShowUploadModal(false)}
+                    className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">视频标题</label>
+                    <input
+                      type="text"
+                      value={videoTitle}
+                      onChange={(e) => setVideoTitle(e.target.value)}
+                      placeholder="请输入视频标题"
+                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">选择视频</label>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+                      className="hidden"
+                    />
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`w-full py-8 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-2 transition-colors ${
+                        videoFile
+                          ? 'border-primary-400 bg-primary-50'
+                          : 'border-gray-300 hover:border-primary-400 hover:bg-gray-50'
+                      }`}
+                    >
+                      <Upload size={32} className={videoFile ? 'text-primary-500' : 'text-gray-400'} />
+                      {videoFile ? (
+                        <>
+                          <span className="text-sm font-medium text-primary-600">{videoFile.name}</span>
+                          <span className="text-xs text-gray-400">{(videoFile.size / 1024 / 1024).toFixed(2)} MB</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-sm text-gray-600">点击选择视频文件</span>
+                          <span className="text-xs text-gray-400">支持 MP4、MOV、AVI 格式</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 mt-6">
+                  <button
+                    onClick={() => setShowUploadModal(false)}
+                    className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors font-medium"
+                  >
+                    取消
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (videoTitle && videoFile) {
+                        setUploadSuccess(true);
+                      }
+                    }}
+                    disabled={!videoTitle || !videoFile}
+                    className={`flex-1 py-2.5 rounded-xl font-medium transition-all ${
+                      videoTitle && videoFile
+                        ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:shadow-lg hover:shadow-primary-500/30'
+                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    确认上传
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

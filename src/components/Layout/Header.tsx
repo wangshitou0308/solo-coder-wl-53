@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Map, Calendar, User, BarChart3, Shield, ChevronDown, Search, Menu, X } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import type { UserRole } from '../../types';
@@ -13,9 +13,19 @@ const roleOptions: { value: UserRole; label: string; icon: typeof Map }[] = [
 
 export default function Header() {
   const location = useLocation();
-  const { userRole, setUserRole } = useAppStore();
+  const navigate = useNavigate();
+  const { userRole, setUserRole, searchKeyword, setSearchKeyword } = useAppStore();
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchInput, setSearchInput] = useState(searchKeyword);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchKeyword(searchInput);
+    if (location.pathname !== '/schedule') {
+      navigate('/schedule');
+    }
+  };
 
   const currentRole = roleOptions.find((r) => r.value === userRole);
   const RoleIcon = currentRole?.icon || Map;
@@ -67,14 +77,16 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg">
+            <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg">
               <Search size={16} className="text-gray-400" />
               <input
                 type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="搜索表演、艺人..."
                 className="bg-transparent border-none outline-none text-sm w-40 placeholder-gray-400"
               />
-            </div>
+            </form>
 
             <div className="relative">
               <button

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MapView from '../components/Map/MapView';
 import FilterPanel from '../components/Map/FilterPanel';
 import PerformanceCard from '../components/Performance/PerformanceCard';
@@ -7,6 +8,7 @@ import { spots } from '../data/spots';
 import { Filter, Sparkles, TrendingUp, Music, Users } from 'lucide-react';
 
 export default function Home() {
+  const navigate = useNavigate();
   const [showFilter, setShowFilter] = useState(false);
   const state = useAppStore();
   const filteredPerformances = getFilteredPerformances(state);
@@ -87,7 +89,10 @@ export default function Home() {
             <h2 className="font-serif font-bold text-2xl text-gray-900 mb-2">热门表演</h2>
             <p className="text-gray-500">发现城市里最受欢迎的街头艺术</p>
           </div>
-          <button className="text-primary-600 hover:text-primary-700 text-sm font-medium">
+          <button
+            onClick={() => navigate('/schedule')}
+            className="text-primary-600 hover:text-primary-700 text-sm font-medium"
+          >
             查看全部 →
           </button>
         </div>

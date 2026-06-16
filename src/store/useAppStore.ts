@@ -13,6 +13,7 @@ interface AppState {
   selectedPerformance: Performance | null;
   showSpotDetail: boolean;
   selectedSpotId: string | null;
+  searchKeyword: string;
   performances: Performance[];
   setUserRole: (role: UserRole) => void;
   setSelectedCategory: (category: PerformanceCategory | 'all') => void;
@@ -22,6 +23,7 @@ interface AppState {
   setSelectedPerformance: (perf: Performance | null) => void;
   setShowSpotDetail: (show: boolean) => void;
   setSelectedSpotId: (id: string | null) => void;
+  setSearchKeyword: (keyword: string) => void;
   toggleFavorite: (perfId: string) => void;
   toggleReminder: (perfId: string) => void;
   approvePerformance: (perfId: string) => void;
@@ -38,6 +40,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   selectedPerformance: null,
   showSpotDetail: false,
   selectedSpotId: null,
+  searchKeyword: '',
   performances: initialPerformances,
 
   setUserRole: (role) => set({ userRole: role }),
@@ -48,6 +51,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSelectedPerformance: (perf) => set({ selectedPerformance: perf }),
   setShowSpotDetail: (show) => set({ showSpotDetail: show }),
   setSelectedSpotId: (id) => set({ selectedSpotId: id }),
+  setSearchKeyword: (keyword) => set({ searchKeyword: keyword }),
 
   toggleFavorite: (perfId) => {
     set((state) => ({
@@ -131,6 +135,22 @@ export const getFilteredPerformances = (state: AppState) => {
       if (state.selectedTimeSlot === 'afternoon') return hour >= 12 && hour < 18;
       if (state.selectedTimeSlot === 'evening') return hour >= 18 && hour < 24;
       return true;
+    });
+  }
+
+  if (state.searchKeyword.trim()) {
+    const keyword = state.searchKeyword.toLowerCase();
+    result = result.filter((p) => {
+      const artist = getArtistById(p.artistId);
+      const spot = getSpotById(p.spotId);
+      return (
+        p.type.toLowerCase().includes(keyword) ||
+        p.description.toLowerCase().includes(keyword) ||
+        artist?.name.toLowerCase().includes(keyword) ||
+        artist?.type.toLowerCase().includes(keyword) ||
+        spot?.name.toLowerCase().includes(keyword) ||
+        spot?.area.toLowerCase().includes(keyword)
+      );
     });
   }
 
